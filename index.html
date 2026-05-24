@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>语录 · Quote Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --ink: #1a1612;
+  --ink2: #3d3530;
+  --ink3: #7a6f68;
+  --ink4: #b0a59d;
+  --paper: #f7f3ee;
+  --paper2: #efe9e1;
+  --paper3: #e5ddd3;
+  --accent: #8b3a2a;
+  --accent2: #c4622d;
+  --gold: #a07840;
+  --line: rgba(26,22,18,0.1);
+  --radius: 4px;
+  --serif: 'Playfair Display','Noto Serif SC',Georgia,serif;
+  --mono: 'DM Mono',monospace;
+  --tag-bg: rgba(160,120,64,0.12);
+  --tag-color: #7a5c28;
+}
+
+[data-theme="dark"] {
+  --ink: #e8e0d6;
+  --ink2: #c8bdb4;
+  --ink3: #8a7f78;
+  --ink4: #5a524d;
+  --paper: #141210;
+  --paper2: #1e1a17;
+  --paper3: #28231f;
+  --accent: #c4622d;
+  --accent2: #e0845a;
+  --gold: #c49a50;
+  --line: rgba(232,224,214,0.08);
+  --tag-bg: rgba(196,154,80,0.15);
+  --tag-color: #c49a50;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Serif SC',Georgia,serif;
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image: repeating-linear-gradient(0deg,transparent,transparent 27px,rgba(139,58,42,0.03) 28px);
+  pointer-events:none;
+  z-index:0;
+}
+
+.shell {
+  position:relative;
+  z-index:1;
+  max-width:800px;
+  margin:0 auto;
+  padding:0 24px 100px;
+}
+
+/* Header */
+header {
+  padding:44px 0 28px;
+  border-bottom:1px solid var(--line);
+  margin-bottom:36px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+}
+
+.header-left h1 {
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.25em;
+  color:var(--ink3);
+  font-weight:400;
+  text-transform:uppercase;
+  margin-bottom:6px;
+}
+
+.title-zh {
+  font-family:var(--serif);
+  font-size:40px;
+  font-weight:300;
+  color:var(--ink);
+  line-height:1;
+  letter-spacing:0.1em;
+}
+
+.header-right {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
+}
+
+.hdr-stat {
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink4);
+  text-align:right;
+  line-height:1.8;
+}
+
+.icon-btn {
+  background:none;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  color:var(--ink3);
+  transition:background 0.2s,color 0.2s,border-color 0.2s;
+}
+
+.icon-btn:hover { background:var(--paper2); color:var(--ink); border-color:var(--ink4); }
+
+/* Nav */
+.nav {
+  display:flex;
+  gap:0;
+  margin-bottom:32px;
+  border-bottom:1px solid var(--line);
+}
+
+.nav-tab {
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--ink4);
+  padding:10px 0;
+  margin-right:28px;
+  background:none;
+  border:none;
+  border-bottom:2px solid transparent;
+  cursor:pointer;
+  transition:color 0.2s,border-color 0.2s;
+  position:relative;
+  top:1px;
+}
+
+.nav-tab:hover { color:var(--ink2); }
+.nav-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+
+/* Panel */
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* Search bar */
+.search-bar {
+  display:flex;
+  gap:10px;
+  margin-bottom:20px;
+  align-items:center;
+}
+
+.search-bar input {
+  flex:1;
+  background:var(--paper2);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:9px 13px;
+  font-family:'Noto Serif SC',Georgia,serif;
+  font-size:14px;
+  color:var(--ink);
+  transition:border-color 0.2s;
+}
+
+.search-bar input:focus { outline:none; border-color:var(--accent2); }
+.search-bar input::placeholder { color:var(--ink4); }
+
+/* Tag filter bar */
+.tag-filter-bar {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:20px;
+  min-height:24px;
+}
+
+.filter-tag {
+  font-family:var(--mono);
+  font-size:11px;
+  padding:3px 10px;
+  border-radius:99px;
+  background:var(--tag-bg);
+  color:var(--tag-color);
+  border:1px solid transparent;
+  cursor:pointer;
+  transition:background 0.15s,border-color 0.15s;
+  letter-spacing:0.04em;
+}
+
+.filter-tag:hover { border-color:var(--gold); }
+.filter-tag.active { background:var(--gold); color:#fff; }
+
+/* Form */
+.form-section { margin-bottom:24px; }
+
+.form-label {
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--ink3);
+  margin-bottom:7px;
+  display:block;
+}
+
+textarea,input[type=text] {
+  width:100%;
+  background:var(--paper2);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:11px 13px;
+  font-family:'Noto Serif SC',Georgia,serif;
+  font-size:16px;
+  color:var(--ink);
+  transition:border-color 0.2s,background 0.2s;
+  resize:vertical;
+}
+
+textarea:focus,input[type=text]:focus { outline:none; border-color:var(--accent2); }
+textarea { min-height:100px; line-height:1.7; }
+
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+.save-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:var(--accent);
+  color:#f7ede6;
+  border:none;
+  border-radius:var(--radius);
+  padding:10px 22px;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:background 0.2s,transform 0.1s;
+  margin-top:4px;
+}
+
+.save-btn:hover { background:var(--accent2); }
+.save-btn:active { transform:scale(0.98); }
+
+/* Tags input */
+.tags-input-wrap {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+  background:var(--paper2);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:7px 10px;
+  min-height:40px;
+  cursor:text;
+  transition:border-color 0.2s;
+}
+
+.tags-input-wrap:focus-within { border-color:var(--accent2); }
+
+.tag-pill {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:var(--tag-bg);
+  color:var(--tag-color);
+  font-family:var(--mono);
+  font-size:11px;
+  padding:2px 8px;
+  border-radius:99px;
+  letter-spacing:0.04em;
+}
+
+.tag-pill button {
+  background:none;
+  border:none;
+  color:var(--tag-color);
+  cursor:pointer;
+  font-size:13px;
+  line-height:1;
+  padding:0;
+  opacity:0.6;
+}
+
+.tag-pill button:hover { opacity:1; }
+
+.tags-input-wrap input {
+  border:none;
+  background:none;
+  padding:0;
+  font-size:13px;
+  color:var(--ink);
+  flex:1;
+  min-width:80px;
+  outline:none;
+  font-family:var(--mono);
+}
+
+/* Lib toolbar */
+.lib-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+  flex-wrap:wrap;
+  gap:10px;
+}
+
+.lib-count {
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink4);
+  letter-spacing:0.1em;
+}
+
+.toolbar-right { display:flex; gap:8px; flex-wrap:wrap; }
+
+.action-btn {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:none;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:7px 13px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.07em;
+  text-transform:uppercase;
+  color:var(--ink2);
+  cursor:pointer;
+  transition:background 0.2s,border-color 0.2s;
+}
+
+.action-btn:hover { background:var(--paper2); border-color:var(--ink4); }
+
+/* Synthesis */
+.synthesis {
+  background:var(--paper2);
+  border:1px solid var(--paper3);
+  border-left:3px solid var(--gold);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  margin-bottom:28px;
+  animation:fadeIn 0.4s ease;
+}
+
+.synthesis-meta {
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:0.15em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:14px;
+}
+
+.synthesis-section { margin-bottom:13px; }
+.synthesis-section:last-child { margin-bottom:0; }
+
+.syn-label {
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--ink3);
+  margin-bottom:4px;
+}
+
+.syn-body { font-size:14px; line-height:1.75; color:var(--ink2); }
+
+/* Quote cards */
+.quote-card {
+  border-bottom:1px solid var(--line);
+  padding:26px 0;
+  animation:fadeIn 0.3s ease;
+}
+
+.quote-card:first-of-type { border-top:1px solid var(--line); }
+
+.card-top {
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:10px;
+}
+
+.card-date {
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:0.1em;
+  color:var(--ink4);
+}
+
+.card-tags { display:flex; flex-wrap:wrap; gap:4px; }
+
+.card-tag {
+  font-family:var(--mono);
+  font-size:10px;
+  padding:2px 7px;
+  border-radius:99px;
+  background:var(--tag-bg);
+  color:var(--tag-color);
+  letter-spacing:0.04em;
+}
+
+.card-quote {
+  font-family:var(--serif);
+  font-size:19px;
+  font-weight:400;
+  line-height:1.75;
+  color:var(--ink);
+  margin-bottom:8px;
+  font-style:italic;
+}
+
+.card-source {
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--ink3);
+  margin-bottom:8px;
+}
+
+.card-note {
+  font-size:13px;
+  line-height:1.65;
+  color:var(--ink3);
+  margin-bottom:12px;
+  padding-left:11px;
+  border-left:2px solid var(--paper3);
+}
+
+.card-actions { display:flex; align-items:center; gap:10px; }
+
+.reflect-btn {
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.07em;
+  text-transform:uppercase;
+  color:var(--ink3);
+  background:none;
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:5px 11px;
+  cursor:pointer;
+  transition:color 0.2s,border-color 0.2s,background 0.2s;
+}
+
+.reflect-btn:hover { color:var(--accent); border-color:var(--accent2); background:var(--paper2); }
+
+.delete-btn {
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--ink4);
+  background:none;
+  border:none;
+  cursor:pointer;
+  padding:5px 4px;
+  transition:color 0.2s;
+}
+
+.delete-btn:hover { color:var(--accent); }
+
+/* Insight */
+.insight {
+  margin-top:14px;
+  background:var(--paper2);
+  border:1px solid var(--paper3);
+  border-radius:var(--radius);
+  padding:15px 17px;
+  font-size:14px;
+  line-height:1.75;
+  animation:fadeIn 0.3s ease;
+}
+
+.insight-label {
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--accent2);
+  margin-bottom:4px;
+}
+
+.insight-section { margin-bottom:11px; }
+.insight-section:last-child { margin-bottom:0; }
+.insight-body { color:var(--ink2); }
+
+/* States */
+.loading-line {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--ink4);
+  padding:14px 0;
+}
+
+.spinner {
+  width:14px;height:14px;
+  border:1.5px solid var(--paper3);
+  border-top-color:var(--accent2);
+  border-radius:50%;
+  animation:spin 0.8s linear infinite;
+  flex-shrink:0;
+}
+
+.empty {
+  text-align:center;
+  padding:60px 0;
+  font-family:var(--serif);
+  font-size:18px;
+  font-style:italic;
+  color:var(--ink4);
+}
+
+.empty small {
+  display:block;
+  font-family:var(--mono);
+  font-size:11px;
+  font-style:normal;
+  letter-spacing:0.1em;
+  margin-top:8px;
+  color:var(--ink4);
+  opacity:0.6;
+}
+
+/* Toast */
+.toast {
+  position:fixed;
+  bottom:28px;
+  left:50%;
+  transform:translateX(-50%) translateY(14px);
+  background:var(--ink);
+  color:var(--paper);
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:0.07em;
+  padding:9px 18px;
+  border-radius:var(--radius);
+  opacity:0;
+  transition:opacity 0.2s,transform 0.2s;
+  z-index:99;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* Modal */
+.modal-backdrop {
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+}
+
+.modal {
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:28px;
+  max-width:480px;
+  width:100%;
+  animation:fadeIn 0.2s ease;
+}
+
+.modal h2 {
+  font-family:var(--serif);
+  font-size:20px;
+  font-weight:400;
+  margin-bottom:12px;
+  color:var(--ink);
+}
+
+.modal p { font-size:13px; color:var(--ink3); line-height:1.65; margin-bottom:16px; }
+
+.modal-actions { display:flex; gap:10px; flex-wrap:wrap; }
+
+.modal textarea {
+  font-family:var(--mono);
+  font-size:12px;
+  min-height:140px;
+  margin-bottom:14px;
+}
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+@media(max-width:580px){
+  .form-row,.form-row3{grid-template-columns:1fr;}
+  .card-quote{font-size:17px;}
+  header{flex-direction:column;align-items:flex-start;}
+  .title-zh{font-size:32px;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<header>
+  <div class="header-left">
+    <h1>Quote Journal</h1>
+    <div class="title-zh">语&thinsp;录</div>
+  </div>
+  <div class="header-right">
+    <div class="hdr-stat" id="header-stats">加载中…</div>
+    <button class="icon-btn" onclick="toggleTheme()" title="切换深色/浅色模式" aria-label="切换主题">
+      <svg id="theme-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="nav-tab active" onclick="switchTab('add')">+ 添加</button>
+  <button class="nav-tab" onclick="switchTab('library')">语录库</button>
+</nav>
+
+<!-- ADD -->
+<div class="panel active" id="panel-add">
+  <div class="form-section">
+    <label class="form-label" for="inp-quote">引文 · Quote</label>
+    <textarea id="inp-quote" placeholder="在此粘贴您的引文 — 中文、英文皆可…"></textarea>
+  </div>
+  <div class="form-section form-row">
+    <div>
+      <label class="form-label" for="inp-source">来源 · Source</label>
+      <input type="text" id="inp-source" placeholder="如：老子《道德经》/ Marcus Aurelius" />
+    </div>
+    <div>
+      <label class="form-label" for="inp-note">笔记 · Note（可选）</label>
+      <input type="text" id="inp-note" placeholder="这句话为什么触动了你…" />
+    </div>
+  </div>
+  <div class="form-section">
+    <label class="form-label">标签 · Tags（按回车添加）</label>
+    <div class="tags-input-wrap" id="tags-wrap" onclick="document.getElementById('tag-input').focus()">
+      <input type="text" id="tag-input" placeholder="输入标签后按回车…" style="border:none;background:none;padding:0;font-size:13px;flex:1;min-width:80px;outline:none;font-family:var(--mono);color:var(--ink);" />
+    </div>
+  </div>
+  <button class="save-btn" onclick="addQuote()">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12l5 5L19 7"/></svg>
+    保存
+  </button>
+</div>
+
+<!-- LIBRARY -->
+<div class="panel" id="panel-library">
+  <div class="lib-toolbar">
+    <span class="lib-count" id="lib-count">—</span>
+    <div class="toolbar-right">
+      <button class="action-btn" onclick="connectDots()">✦ 串联思想</button>
+      <button class="action-btn" onclick="exportData()">↓ 导出</button>
+      <button class="action-btn" onclick="showImport()">↑ 导入</button>
+    </div>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="search-inp" placeholder="搜索引文、来源、笔记…" oninput="renderLibrary()" />
+  </div>
+  <div class="tag-filter-bar" id="tag-filter-bar"></div>
+  <div id="synthesis-area"></div>
+  <div id="quote-list"></div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="modal-root"></div>
+
+<script>
+const STORAGE_KEY = 'yuglu-journal-v2';
+let quotes = [];
+let pendingTags = [];
+let activeTagFilter = null;
+let darkMode = localStorage.getItem('yuglu-theme') === 'dark';
+
+// ── Theme ──
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+  const icon = document.getElementById('theme-icon');
+  icon.innerHTML = darkMode
+    ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
+    : '<path d="M21 12.79A9 9 0 1111.21 3a7 7 0 009.79 9.79z"/>';
+}
+
+function toggleTheme() {
+  darkMode = !darkMode;
+  localStorage.setItem('yuglu-theme', darkMode ? 'dark' : 'light');
+  applyTheme();
+}
+
+// ── Storage ──
+function load() {
+  try { const r = localStorage.getItem(STORAGE_KEY); if (r) quotes = JSON.parse(r); } catch(e) { quotes = []; }
+}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(quotes)); } catch(e) {}
+}
+
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// ── Tabs ──
+function switchTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active',(i===0&&tab==='add')||(i===1&&tab==='library')));
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active',(i===0&&tab==='add')||(i===1&&tab==='library')));
+  if (tab==='library') renderLibrary();
+}
+
+// ── Tags input ──
+function renderPendingTags() {
+  const wrap = document.getElementById('tags-wrap');
+  const inp = document.getElementById('tag-input');
+  wrap.querySelectorAll('.tag-pill').forEach(t => t.remove());
+  pendingTags.forEach((t,i) => {
+    const pill = document.createElement('span');
+    pill.className = 'tag-pill';
+    pill.innerHTML = `${esc(t)}<button onclick="removePendingTag(${i})" aria-label="删除标签">×</button>`;
+    wrap.insertBefore(pill, inp);
+  });
+}
+
+function removePendingTag(i) {
+  pendingTags.splice(i,1);
+  renderPendingTags();
+}
+
+document.getElementById('tag-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const v = e.target.value.trim().replace(/,/g,'');
+    if (v && !pendingTags.includes(v)) { pendingTags.push(v); renderPendingTags(); }
+    e.target.value = '';
+  }
+  if (e.key === 'Backspace' && !e.target.value && pendingTags.length) {
+    pendingTags.pop(); renderPendingTags();
+  }
+});
+
+// ── Stats ──
+function updateStats() {
+  const n = quotes.length;
+  const today = new Date().toLocaleDateString('zh-Hans-CN',{year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('header-stats').innerHTML = `${n} 条语录<br>${today}`;
+}
+
+// ── Add quote ──
+function addQuote() {
+  const q = document.getElementById('inp-quote').value.trim();
+  if (!q) { toast('请先输入引文。'); return; }
+  // flush any typed-but-not-entered tag
+  const tagInp = document.getElementById('tag-input');
+  if (tagInp.value.trim()) { pendingTags.push(tagInp.value.trim()); tagInp.value = ''; }
+  const entry = {
+    id: Date.now(),
+    quote: q,
+    source: document.getElementById('inp-source').value.trim(),
+    note: document.getElementById('inp-note').value.trim(),
+    tags: [...pendingTags],
+    date: new Date().toISOString(),
+    insight: null
+  };
+  quotes.unshift(entry);
+  save();
+  document.getElementById('inp-quote').value = '';
+  document.getElementById('inp-source').value = '';
+  document.getElementById('inp-note').value = '';
+  pendingTags = [];
+  renderPendingTags();
+  updateStats();
+  toast('已保存 ✓');
+  switchTab('library');
+}
+
+// ── Delete ──
+function deleteQuote(id) {
+  if (!confirm('确认删除这条语录？')) return;
+  quotes = quotes.filter(q => q.id !== id);
+  save(); updateStats(); renderLibrary();
+}
+
+// ── All tags list ──
+function allTags() {
+  const set = new Set();
+  quotes.forEach(q => (q.tags||[]).forEach(t => set.add(t)));
+  return [...set].sort();
+}
+
+// ── Render library ──
+function renderLibrary() {
+  const search = (document.getElementById('search-inp')||{}).value?.toLowerCase().trim() || '';
+  const tags = allTags();
+
+  // tag filter bar
+  const tfb = document.getElementById('tag-filter-bar');
+  if (tags.length) {
+    tfb.innerHTML = tags.map(t =>
+      `<button class="filter-tag${activeTagFilter===t?' active':''}" onclick="toggleTagFilter('${esc(t)}')">#${esc(t)}</button>`
+    ).join('');
+  } else {
+    tfb.innerHTML = '';
+  }
+
+  let filtered = quotes;
+  if (activeTagFilter) filtered = filtered.filter(q => (q.tags||[]).includes(activeTagFilter));
+  if (search) filtered = filtered.filter(q =>
+    q.quote.toLowerCase().includes(search) ||
+    (q.source||'').toLowerCase().includes(search) ||
+    (q.note||'').toLowerCase().includes(search) ||
+    (q.tags||[]).some(t => t.toLowerCase().includes(search))
+  );
+
+  const n = quotes.length;
+  document.getElementById('lib-count').textContent = filtered.length === n
+    ? `${n} 条语录`
+    : `显示 ${filtered.length} / ${n} 条`;
+
+  const list = document.getElementById('quote-list');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty">此处空空如也<small>${n===0?'从上方添加您的第一条语录':'没有符合条件的语录'}</small></div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(q => `
+    <div class="quote-card" id="card-${q.id}">
+      <div class="card-top">
+        <div class="card-date">${new Date(q.date).toLocaleDateString('zh-Hans-CN',{year:'numeric',month:'long',day:'numeric'})}</div>
+        <div class="card-tags">${(q.tags||[]).map(t=>`<span class="card-tag">#${esc(t)}</span>`).join('')}</div>
+      </div>
+      <div class="card-quote">${esc(q.quote)}</div>
+      ${q.source?`<div class="card-source">— ${esc(q.source)}</div>`:''}
+      ${q.note?`<div class="card-note">${esc(q.note)}</div>`:''}
+      <div class="card-actions">
+        <button class="reflect-btn" onclick="reflectOn(${q.id})">✦ 反思</button>
+        <button class="delete-btn" onclick="deleteQuote(${q.id})" title="删除">✕</button>
+      </div>
+      <div id="insight-${q.id}">${q.insight?renderInsight(q.insight):''}</div>
+    </div>
+  `).join('');
+}
+
+function toggleTagFilter(tag) {
+  activeTagFilter = activeTagFilter === tag ? null : tag;
+  renderLibrary();
+}
+
+// ── Insight render ──
+function renderInsight(ins) {
+  return `<div class="insight">
+    <div class="insight-section">
+      <div class="insight-label">感悟 · Reflection</div>
+      <div class="insight-body">${esc(ins.reflection)}</div>
+    </div>
+    <div class="insight-section">
+      <div class="insight-label">深层线索 · Deeper thread</div>
+      <div class="insight-body">${esc(ins.deeper)}</div>
+    </div>
+    <div class="insight-section">
+      <div class="insight-label">今日行动 · Action (English)</div>
+      <div class="insight-body">${esc(ins.action)}</div>
+    </div>
+  </div>`;
+}
+
+// ── Gemini API (free tier) ──
+async function callClaude(prompt) {
+  const key = localStorage.getItem('yuglu-api-key') || '';
+  if (!key) throw new Error('未设置 API 密钥');
+  const resp = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contents:[{ parts:[{ text: prompt }] }] })
+    }
+  );
+  const data = await resp.json();
+  if (data.error) throw new Error(data.error.message);
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+}
+
+// ── Reflect ──
+async function reflectOn(id) {
+  const q = quotes.find(x=>x.id===id);
+  if (!q) return;
+  const box = document.getElementById(`insight-${id}`);
+  box.innerHTML = `<div class="loading-line"><div class="spinner"></div> 思考中…</div>`;
+
+  const isChinese = /[\u4e00-\u9fff]/.test(q.quote);
+  const replyLang = isChinese
+    ? '请用简体中文回答 reflection 和 deeper 字段。action 字段必须用英文。'
+    : 'Respond entirely in English for all fields.';
+
+  const context = quotes.length > 1
+    ? `\n\n该用户收藏的其他语录（供跨条目关联参考）：\n${quotes.filter(x=>x.id!==id).slice(0,8).map(x=>`"${x.quote}"${x.source?' — '+x.source:''}`).join('\n')}`
+    : '';
+
+  const prompt = `你是一位思想深刻的阅读伴侣。用户保存了这条语录：
+
+"${q.quote}"${q.source?`\n— ${q.source}`:''}${q.note?`\n用户笔记：${q.note}`:''}${context}
+
+${replyLang}
+
+仅返回以下 JSON 对象，不加任何 markdown 标记或前言：
+{
+  "reflection": "2-3句：这条语录的哲学或心理学意涵，如有其他语录则指出跨条目的模式",
+  "deeper": "1-2句：这条语录指向的更深层真理或哲学线索",
+  "action": "One specific, concrete action they can take today to apply this wisdom (always in English)"
+}`;
+
+  try {
+    const text = await callClaude(prompt);
+    const clean = text.replace(/```json|```/g,'').trim();
+    const ins = JSON.parse(clean);
+    q.insight = ins;
+    save();
+    box.innerHTML = renderInsight(ins);
+  } catch(e) {
+    box.innerHTML = `<div class="insight" style="color:var(--accent)">无法加载感悟，请检查网络或 API 密钥后重试。<br><small>${esc(e.message)}</small></div>`;
+  }
+}
+
+// ── Connect dots ──
+async function connectDots() {
+  if (quotes.length < 2) {
+    document.getElementById('synthesis-area').innerHTML =
+      `<div class="synthesis"><div class="syn-body">请至少添加 2 条语录，再进行整体串联分析。</div></div>`;
+    return;
+  }
+  const area = document.getElementById('synthesis-area');
+  area.innerHTML = `<div class="loading-line"><div class="spinner"></div> 正在阅读您的语录库…</div>`;
+
+  const allQ = quotes.slice(0,15).map(q=>`"${q.quote}"${q.source?' — '+q.source:''}${q.note?' （笔记：'+q.note+'）':''}`).join('\n');
+
+  const prompt = `你是一位思想深刻的阅读伴侣，正在分析用户的个人语录收藏。语录为中英文混合。以下是全部语录：
+
+${allQ}
+
+请用英文回答所有字段。
+
+仅返回以下 JSON 对象，不加任何 markdown 标记或前言：
+{
+  "pattern": "2-3 sentences: the overarching theme or philosophical thread across these quotes — what is this person drawn to?",
+  "deeper": "1-2 sentences: a deeper insight about how this person sees the world based on what they choose to save",
+  "action": "One specific, concrete thing they can do this week that synthesizes the wisdom across the whole collection"
+}`;
+
+  try {
+    const text = await callClaude(prompt);
+    const clean = text.replace(/```json|```/g,'').trim();
+    const p = JSON.parse(clean);
+    area.innerHTML = `<div class="synthesis">
+      <div class="synthesis-meta">✦ 基于 ${quotes.length} 条语录的整体分析</div>
+      <div class="synthesis-section">
+        <div class="syn-label">您所关注的主题</div>
+        <div class="syn-body">${esc(p.pattern)}</div>
+      </div>
+      <div class="synthesis-section">
+        <div class="syn-label">更深层的洞见</div>
+        <div class="syn-body">${esc(p.deeper)}</div>
+      </div>
+      <div class="synthesis-section">
+        <div class="syn-label">本周行动</div>
+        <div class="syn-body">${esc(p.action)}</div>
+      </div>
+    </div>`;
+  } catch(e) {
+    area.innerHTML = `<div class="synthesis" style="border-left-color:var(--accent)">分析失败，请检查网络后重试。<br><small>${esc(e.message)}</small></div>`;
+  }
+}
+
+// ── Export ──
+function exportData() {
+  const data = { version:2, exported: new Date().toISOString(), quotes };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `语录-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('已导出备份文件 ↓');
+}
+
+// ── Import ──
+function showImport() {
+  const root = document.getElementById('modal-root');
+  root.innerHTML = `<div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <h2>导入语录</h2>
+      <p>粘贴之前导出的 JSON 备份内容。导入将与现有语录合并（不会重复添加）。</p>
+      <textarea id="import-text" placeholder='{"version":2,"quotes":[...]}' style="font-family:var(--mono);font-size:12px;min-height:140px;margin-bottom:14px;width:100%"></textarea>
+      <div class="modal-actions">
+        <button class="save-btn" onclick="doImport()">导入</button>
+        <button class="action-btn" onclick="closeModal()">取消</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function doImport() {
+  try {
+    const raw = document.getElementById('import-text').value.trim();
+    const data = JSON.parse(raw);
+    const incoming = data.quotes || (Array.isArray(data) ? data : []);
+    const existingIds = new Set(quotes.map(q=>q.id));
+    let added = 0;
+    incoming.forEach(q => { if (!existingIds.has(q.id)) { quotes.push(q); added++; } });
+    quotes.sort((a,b) => new Date(b.date)-new Date(a.date));
+    save(); updateStats(); closeModal(); renderLibrary();
+    toast(`已导入 ${added} 条新语录 ✓`);
+  } catch(e) {
+    toast('导入失败：JSON 格式无效');
+  }
+}
+
+function closeModal() {
+  document.getElementById('modal-root').innerHTML = '';
+}
+
+// ── API key setup (shown if needed) ──
+function checkApiKey() {
+  const key = localStorage.getItem('yuglu-api-key');
+  if (!key) {
+    const banner = document.createElement('div');
+    banner.style.cssText = 'background:var(--paper2);border:1px solid var(--line);border-radius:var(--radius);padding:10px 14px;margin-bottom:20px;font-family:var(--mono);font-size:12px;color:var(--ink3);display:flex;align-items:center;justify-content:space-between;gap:12px;';
+    banner.innerHTML = `<span>设置免费 Gemini API 密钥以启用 AI 感悟功能 · <a href="https://aistudio.google.com/apikey" target="_blank" style="color:var(--accent2);text-decoration:none;">获取免费密钥 ↗</a></span>
+      <button onclick="promptApiKey()" style="background:none;border:1px solid var(--line);border-radius:var(--radius);padding:4px 10px;font-family:var(--mono);font-size:11px;color:var(--ink2);cursor:pointer;flex-shrink:0;">设置密钥</button>`;
+    document.getElementById('panel-library').insertBefore(banner, document.getElementById('synthesis-area'));
+  }
+}
+
+function promptApiKey() {
+  const key = prompt('请输入您的 Google Gemini API 密钥\n（免费获取：aistudio.google.com/apikey）\n\n密钥仅保存在本地浏览器中，不会上传至任何服务器。');
+  if (key && key.trim()) {
+    localStorage.setItem('yuglu-api-key', key.trim());
+    toast('API 密钥已保存 ✓');
+    location.reload();
+  }
+}
+
+// ── Init ──
+load();
+applyTheme();
+updateStats();
+renderLibrary();
+checkApiKey();
+</script>
+</body>
+</html>
